@@ -107,7 +107,7 @@ The repository root **is** the colcon workspace.
 ```bash
 # 1. Get the code
 cd ~
-git clone https://github.com/<your-github-username>/vision-guided-colour-sorting-4dof-manipulator-ros2.git
+git clone https://github.com/Sci-Mrityunjay-Tiwari/vision-guided-colour-sorting-4dof-manipulator-ros2.git
 cd vision-guided-colour-sorting-4dof-manipulator-ros2
 
 # 2. Install dependencies
