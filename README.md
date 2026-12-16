@@ -10,7 +10,7 @@ colour-coded objects on a table; a small arm with a claw picks each one and drop
 Every attempt is scored against the simulator's ground truth and written to a CSV file, so the experiment can be
 repeated 10, 100 or 1000 times with randomised object layouts and analysed statistically.
 
-**Author:** Mrityunjay Tiwari ([mrityunjay.tiwari.sci@gmail.com](mailto:mrityunjay.tiwari.sci@gmail.com))
+**Author:** Mrityunjay Tiwari
 
 <!-- Optional: add a screenshot of Gazebo + camera view + RViz as docs/images/simulation_screenshot.png and
      un-comment the next line. -->
