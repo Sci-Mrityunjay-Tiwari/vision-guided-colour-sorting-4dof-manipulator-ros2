@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+message: "If you use this software or its results, please cite it as below."
+title: "Vision-Guided Colour Sorting with a 4-DOF (3+1) Manipulator in ROS 2"
+abstract: >-
+  A reproducible ROS 2 Humble / Ignition Gazebo Fortress benchmark for vision-guided pick-and-place:
+  a 3-DOF arm with a 1-DOF claw sorts six colour-coded objects into bins using two fixed RGB cameras,
+  MoveIt 2 motion planning and ros2_control, with randomised multi-trial experiments and per-object metrics.
+authors:
+  - family-names: "Tiwari"
+    given-names: "Mrityunjay"
+    email: "mrityunjay.tiwari.sci@gmail.com"
+version: "1.0.0"
+date-released: "2026-12-17"
+license: Apache-2.0
+keywords:
+  - ROS 2
+  - MoveIt 2
+  - Gazebo
+  - robotic manipulation
+  - pick-and-place
+  - machine vision
+  - colour sorting
+# Publications: add a "preferred-citation" block here once a paper based on this work is published.

@@ -1,0 +1,40 @@
+# Copyright 2026 Mrityunjay Tiwari
+# SPDX-License-Identifier: Apache-2.0
+# ros2_control controllers, loaded by the Gazebo plugin (simulation) or ros2_control_node (mock/real).
+controller_manager:
+  ros__parameters:
+    # Control loop rate. 100 Hz (was 10 Hz): joint states now reach MoveIt every 10 ms, removing the
+    # "No state update received within 100ms" warnings and the start-tolerance trajectory rejections.
+    update_rate: 100
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    gripper_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+# ARM: interpolates MoveIt trajectories and streams position set-points to joints 1-3.
+arm_controller:
+  ros__parameters:
+    joints: [joint_1, joint_2, joint_3]
+    command_interfaces: [position]
+    state_interfaces: [position]
+    open_loop_control: true                    # position servos: feed set-points, no feedback PID
+    allow_integration_in_goal_trajectories: true
+    allow_nonzero_velocity_at_trajectory_end: false
+    constraints:
+      goal_time: 0.0                           # 0 = do not abort if the slow sim finishes late
+      stopped_velocity_tolerance: 0.05
+
+# GRIPPER: one actuated claw joint (joint_5 mimics it), driven through the same trajectory interface.
+gripper_controller:
+  ros__parameters:
+    joints: [joint_4]
+    command_interfaces: [position]
+    state_interfaces: [position]
+    open_loop_control: true
+    allow_integration_in_goal_trajectories: true
+    allow_nonzero_velocity_at_trajectory_end: false
+    constraints:
+      goal_time: 0.0
+      stopped_velocity_tolerance: 0.05

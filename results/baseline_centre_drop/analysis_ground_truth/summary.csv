@@ -1,0 +1,8 @@
+object,attempts,success_rate_%,loc_error_cm_mean,loc_error_cm_sd,planning_s_mean,motion_s_mean,cycle_s_mean,cycle_s_sd
+blue_cube,10,100.0,0.0,0.0,0.0,7.41,13.29,0.11
+green_cube,10,100.0,0.0,0.0,0.0,7.99,13.88,0.22
+blue_cylinder,10,90.0,0.0,0.0,0.0,9.43,15.3,0.22
+blue_cuboid,10,30.0,0.0,0.0,0.0,8.24,14.88,1.03
+green_cuboid,10,60.0,0.0,0.0,0.0,8.09,13.95,0.25
+green_cylinder,10,70.0,0.0,0.0,0.0,7.21,13.07,0.11
+ALL,60,75.0,0.0,0.0,0.0,8.06,14.06,0.92

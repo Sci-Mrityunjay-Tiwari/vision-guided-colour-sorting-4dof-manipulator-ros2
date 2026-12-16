@@ -1,0 +1,206 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 Mrityunjay Tiwari
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- pick_place_world.sdf - work cell: table, robot platform, six colour-coded objects,
+     two sorting bins and two fixed RGB cameras. Object names/poses mirror config/objects.yaml. -->
+<sdf version="1.7">
+  <world name="pick_place_world">
+
+    <!-- PHYSICS: DART engine, 2 ms step (stable for these rigid bodies, half the CPU load of 1 ms). -->
+    <physics name="2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+
+    <!-- SYSTEM PLUGINS: physics, camera rendering, spawn/remove/set_pose services, pose broadcasting. -->
+    <plugin filename="ignition-gazebo-physics-system" name="gz::sim::systems::Physics"/>
+    <plugin filename="ignition-gazebo-sensors-system" name="gz::sim::systems::Sensors">
+      <render_engine>ogre</render_engine>
+    </plugin>
+    <plugin filename="ignition-gazebo-user-commands-system" name="gz::sim::systems::UserCommands"/>
+    <plugin filename="ignition-gazebo-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster"/>
+
+    <!-- SCENE AND LIGHTING: bright, even lighting keeps HSV colour segmentation stable. -->
+    <scene>
+      <ambient>0.9 0.9 0.9 1</ambient>
+      <background>0.78 0.86 0.94 1</background>
+      <grid>true</grid>
+    </scene>
+    <light type="directional" name="sun">
+      <pose>0 0 3 0 0 0</pose>
+      <diffuse>1 1 1 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name="ground_plane">
+      <static>true</static>
+      <link name="ground">
+        <collision name="ground_collision"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry></collision>
+        <visual name="ground_visual"><geometry><plane><normal>0 0 1</normal><size>20 20</size></plane></geometry><material><diffuse>0.75 0.75 0.75 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- TABLE: 2.60 x 3.60 m top, upper surface at z = 0.48 m (table_height in objects.yaml). -->
+    <model name="table">
+      <static>true</static>
+      <pose>0.75 -0.15 0 0 0 0</pose>
+      <link name="table_link">
+        <collision name="top"><pose>0 0 0.42 0 0 0</pose><geometry><box><size>2.60 3.60 0.12</size></box></geometry></collision>
+        <visual name="top_visual"><pose>0 0 0.42 0 0 0</pose><geometry><box><size>2.60 3.60 0.12</size></box></geometry><material><diffuse>0.58 0.38 0.20 1</diffuse></material></visual>
+        <collision name="leg_fl"><pose>-1.2 -1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry></collision>
+        <visual name="leg_fl_visual"><pose>-1.2 -1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry><material><diffuse>0.35 0.22 0.12 1</diffuse></material></visual>
+        <collision name="leg_fr"><pose>1.2 -1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry></collision>
+        <visual name="leg_fr_visual"><pose>1.2 -1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry><material><diffuse>0.35 0.22 0.12 1</diffuse></material></visual>
+        <collision name="leg_bl"><pose>-1.2 1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry></collision>
+        <visual name="leg_bl_visual"><pose>-1.2 1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry><material><diffuse>0.35 0.22 0.12 1</diffuse></material></visual>
+        <collision name="leg_br"><pose>1.2 1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry></collision>
+        <visual name="leg_br_visual"><pose>1.2 1.7 0.21 0 0 0</pose><geometry><box><size>0.08 0.08 0.42</size></box></geometry><material><diffuse>0.35 0.22 0.12 1</diffuse></material></visual>
+      </link>
+    </model>
+
+    <!-- ROBOT PLATFORM: the robot base (mount_xyz in the URDF) stands on top of it at z = 0.53 m. -->
+    <model name="robot_platform">
+      <static>true</static>
+      <pose>0.750 -1.350 0.505 0 0 0</pose>
+      <link name="platform_link">
+        <collision name="platform_collision"><geometry><box><size>1.05 0.98 0.05</size></box></geometry></collision>
+        <visual name="platform_visual"><geometry><box><size>1.05 0.98 0.05</size></box></geometry>
+          <material><ambient>0.25 0.25 0.28 1</ambient><diffuse>0.35 0.35 0.38 1</diffuse><specular>0.1 0.1 0.1 1</specular></material></visual>
+      </link>
+    </model>
+
+    <!-- OBJECTS: 2 cubes, 2 cuboids, 2 cylinders; three blue and three green. Names state the true colour. -->
+    <model name="blue_cube">
+      <pose>-0.450 -0.350 0.55 0 0 0.00</pose>
+      <link name="link">
+        <inertial><mass>0.16</mass><inertia><ixx>0.00052</ixx><iyy>0.00052</iyy><izz>0.00052</izz></inertia></inertial>
+        <collision name="c"><geometry><box><size>0.14 0.14 0.14</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.14 0.14 0.14</size></box></geometry><material><diffuse>0 0 1 1</diffuse><ambient>0 0 1 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="green_cube">
+      <pose>0.030 -0.350 0.55 0 0 0.20</pose>
+      <link name="link">
+        <inertial><mass>0.16</mass><inertia><ixx>0.00052</ixx><iyy>0.00052</iyy><izz>0.00052</izz></inertia></inertial>
+        <collision name="c"><geometry><box><size>0.14 0.14 0.14</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.14 0.14 0.14</size></box></geometry><material><diffuse>0 1 0 1</diffuse><ambient>0 1 0 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="blue_cylinder">
+      <pose>0.510 -0.350 0.58 0 0 0.00</pose>
+      <link name="link">
+        <inertial><mass>0.18</mass><inertia><ixx>0.0009</ixx><iyy>0.0009</iyy><izz>0.0009</izz></inertia></inertial>
+        <collision name="c"><geometry><cylinder><radius>0.075</radius><length>0.20</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.075</radius><length>0.20</length></cylinder></geometry><material><diffuse>0 0 1 1</diffuse><ambient>0 0 1 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="blue_cuboid">
+      <pose>0.990 -0.350 0.55 0 0 0.15</pose>
+      <link name="link">
+        <inertial><mass>0.2</mass><inertia><ixx>0.00065</ixx><iyy>0.0011</iyy><izz>0.0011</izz></inertia></inertial>
+        <collision name="c"><geometry><box><size>0.22 0.14 0.14</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.22 0.14 0.14</size></box></geometry><material><diffuse>0 0 1 1</diffuse><ambient>0 0 1 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="green_cuboid">
+      <pose>1.470 -0.350 0.55 0 0 -0.20</pose>
+      <link name="link">
+        <inertial><mass>0.2</mass><inertia><ixx>0.00065</ixx><iyy>0.0011</iyy><izz>0.0011</izz></inertia></inertial>
+        <collision name="c"><geometry><box><size>0.22 0.14 0.14</size></box></geometry></collision>
+        <visual name="v"><geometry><box><size>0.22 0.14 0.14</size></box></geometry><material><diffuse>0 1 0 1</diffuse><ambient>0 1 0 1</ambient></material></visual>
+      </link>
+    </model>
+    <model name="green_cylinder">
+      <pose>1.950 -0.350 0.58 0 0 0.00</pose>
+      <link name="link">
+        <inertial><mass>0.18</mass><inertia><ixx>0.0009</ixx><iyy>0.0009</iyy><izz>0.0009</izz></inertia></inertial>
+        <collision name="c"><geometry><cylinder><radius>0.075</radius><length>0.20</length></cylinder></geometry></collision>
+        <visual name="v"><geometry><cylinder><radius>0.075</radius><length>0.20</length></cylinder></geometry><material><diffuse>0 1 0 1</diffuse><ambient>0 1 0 1</ambient></material></visual>
+      </link>
+    </model>
+
+    <!-- SORTING BINS: open boxes (floor + 4 walls, inner height 0.22 m). bin_one = blue, bin_two = green. -->
+    <model name="bin_one">
+      <static>true</static>
+      <pose>0.4 0.450 0.480 0 0 0</pose>
+      <link name="link">
+        <collision name="floor"><pose>0 0 0.02 0 0 0</pose><geometry><box><size>0.50 0.45 0.04</size></box></geometry></collision>
+        <visual name="floor_visual"><pose>0 0 0.02 0 0 0</pose><geometry><box><size>0.50 0.45 0.04</size></box></geometry><material><diffuse>0 0 1 1</diffuse><ambient>0 0 1 1</ambient></material></visual>
+        <collision name="wall_left"><pose>-0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry></collision>
+        <visual name="wall_left_visual"><pose>-0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry><material><diffuse>0 0 1 0.85</diffuse><ambient>0 0 1 0.85</ambient></material></visual>
+        <collision name="wall_right"><pose>0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry></collision>
+        <visual name="wall_right_visual"><pose>0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry><material><diffuse>0 0 1 0.85</diffuse><ambient>0 0 1 0.85</ambient></material></visual>
+        <collision name="wall_front"><pose>0 0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry></collision>
+        <visual name="wall_front_visual"><pose>0 0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry><material><diffuse>0 0 1 0.85</diffuse><ambient>0 0 1 0.85</ambient></material></visual>
+        <collision name="wall_back"><pose>0 -0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry></collision>
+        <visual name="wall_back_visual"><pose>0 -0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry><material><diffuse>0 0 1 0.85</diffuse><ambient>0 0 1 0.85</ambient></material></visual>
+      </link>
+    </model>
+    <model name="bin_two">
+      <static>true</static>
+      <pose>1.1 0.450 0.480 0 0 0</pose>
+      <link name="link">
+        <collision name="floor"><pose>0 0 0.02 0 0 0</pose><geometry><box><size>0.50 0.45 0.04</size></box></geometry></collision>
+        <visual name="floor_visual"><pose>0 0 0.02 0 0 0</pose><geometry><box><size>0.50 0.45 0.04</size></box></geometry><material><diffuse>0 1 0 1</diffuse><ambient>0 1 0 1</ambient></material></visual>
+        <collision name="wall_left"><pose>-0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry></collision>
+        <visual name="wall_left_visual"><pose>-0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry><material><diffuse>0 1 0 0.85</diffuse><ambient>0 1 0 0.85</ambient></material></visual>
+        <collision name="wall_right"><pose>0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry></collision>
+        <visual name="wall_right_visual"><pose>0.235 0 0.13 0 0 0</pose><geometry><box><size>0.03 0.45 0.22</size></box></geometry><material><diffuse>0 1 0 0.85</diffuse><ambient>0 1 0 0.85</ambient></material></visual>
+        <collision name="wall_front"><pose>0 0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry></collision>
+        <visual name="wall_front_visual"><pose>0 0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry><material><diffuse>0 1 0 0.85</diffuse><ambient>0 1 0 0.85</ambient></material></visual>
+        <collision name="wall_back"><pose>0 -0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry></collision>
+        <visual name="wall_back_visual"><pose>0 -0.21 0.13 0 0 0</pose><geometry><box><size>0.50 0.03 0.22</size></box></geometry><material><diffuse>0 1 0 0.85</diffuse><ambient>0 1 0 0.85</ambient></material></visual>
+      </link>
+    </model>
+
+    <!-- LEFT CAMERA: static RGB camera on the left rear table corner, looking at the pick zone.
+         640x360 @ 15 Hz keeps the 16:9 aspect and FOV of the earlier 1280x720 set-up at ~1/8 of the rendering
+         load (the VM could not keep Gazebo near real time with two HD cameras). Raise if your PC has a GPU.
+         HFOV 1.30 rad (74.5 deg) -> VFOV = 2*atan(tan(0.65)*360/640) = 0.79 rad (45.3 deg). -->
+    <model name="left_camera">
+      <static>true</static>
+      <pose>-0.35 1.56 1.80 0 0.454 -1.126</pose>
+      <link name="left_camera_link">
+        <sensor name="left_camera_sensor" type="camera">
+          <always_on>true</always_on>
+          <update_rate>15</update_rate>
+          <visualize>false</visualize>
+          <topic>/left_camera/image_raw</topic>
+          <camera name="left_camera">
+            <camera_info_topic>/left_camera/camera_info</camera_info_topic>
+            <horizontal_fov>1.30</horizontal_fov>
+            <image><width>640</width><height>360</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>20.0</far></clip>
+          </camera>
+          <gz_frame_id>left_camera_link</gz_frame_id>
+        </sensor>
+      </link>
+    </model>
+
+    <!-- RIGHT CAMERA: static RGB camera on the right rear table corner, looking at the pick zone.
+         640x360 @ 15 Hz keeps the 16:9 aspect and FOV of the earlier 1280x720 set-up at ~1/8 of the rendering
+         load (the VM could not keep Gazebo near real time with two HD cameras). Raise if your PC has a GPU.
+         HFOV 1.30 rad (74.5 deg) -> VFOV = 2*atan(tan(0.65)*360/640) = 0.79 rad (45.3 deg). -->
+    <model name="right_camera">
+      <static>true</static>
+      <pose>1.85 1.56 1.80 0 0.454 -2.015</pose>
+      <link name="right_camera_link">
+        <sensor name="right_camera_sensor" type="camera">
+          <always_on>true</always_on>
+          <update_rate>15</update_rate>
+          <visualize>false</visualize>
+          <topic>/right_camera/image_raw</topic>
+          <camera name="right_camera">
+            <camera_info_topic>/right_camera/camera_info</camera_info_topic>
+            <horizontal_fov>1.30</horizontal_fov>
+            <image><width>640</width><height>360</height><format>R8G8B8</format></image>
+            <clip><near>0.05</near><far>20.0</far></clip>
+          </camera>
+          <gz_frame_id>right_camera_link</gz_frame_id>
+        </sensor>
+      </link>
+    </model>
+
+  </world>
+</sdf>

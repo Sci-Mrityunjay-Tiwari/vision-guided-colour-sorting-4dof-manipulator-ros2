@@ -1,0 +1,14 @@
+# colcon build products
+build/
+install/
+log/
+# Python
+__pycache__/
+*.pyc
+# new experiment output (published results live in results/)
+pick_place_results/
+# editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store

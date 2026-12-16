@@ -1,0 +1,44 @@
+<?xml version="1.0"?>
+<!-- Copyright 2026 Mrityunjay Tiwari
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- ros2_control description: which hardware driver runs the joints and which interfaces it exposes. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- MACRO position_joint: a joint commanded by position, reporting position (servo-style actuator). -->
+  <xacro:macro name="position_joint" params="name lower upper">
+    <joint name="${name}">
+      <command_interface name="position">
+        <param name="min">${lower}</param>
+        <param name="max">${upper}</param>
+      </command_interface>
+      <state_interface name="position"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="RobotSystem" type="system">
+
+    <!-- HARDWARE PLUGIN: Gazebo bridge in simulation (gz_ros2_control or the older ign_ros2_control);
+         mock_components echoes commands back as states when no simulator/robot is attached.
+         For the real prototype, replace mock_components with the driver of the servo board. -->
+    <hardware>
+      <xacro:if value="$(arg is_sim)">
+        <xacro:if value="${'$(arg control_plugin)' == 'gz'}"><plugin>gz_ros2_control/GazeboSimSystem</plugin></xacro:if>
+        <xacro:unless value="${'$(arg control_plugin)' == 'gz'}"><plugin>ign_ros2_control/IgnitionSystem</plugin></xacro:unless>
+      </xacro:if>
+      <xacro:unless value="$(arg is_sim)"><plugin>mock_components/GenericSystem</plugin></xacro:unless>
+    </hardware>
+
+    <!-- ACTUATED JOINTS: limits mirror the URDF so the hardware layer also clamps unsafe commands. -->
+    <xacro:position_joint name="joint_1" lower="${-pi/2}" upper="${pi/2}"/>
+    <xacro:position_joint name="joint_2" lower="${-pi/2}" upper="${pi/2}"/>
+    <xacro:position_joint name="joint_3" lower="${-pi/2}" upper="${pi/2}"/>
+    <xacro:position_joint name="joint_4" lower="${-pi/2}" upper="0.0"/>
+
+    <!-- MIMIC JOINT: joint_5 is not actuated; it follows joint_4 with the opposite sign (symmetric claw). -->
+    <joint name="joint_5">
+      <param name="mimic">joint_4</param>
+      <param name="multiplier">-1</param>
+    </joint>
+
+  </ros2_control>
+</robot>

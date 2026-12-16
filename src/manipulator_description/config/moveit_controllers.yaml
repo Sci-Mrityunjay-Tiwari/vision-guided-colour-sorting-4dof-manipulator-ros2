@@ -1,0 +1,23 @@
+# Copyright 2026 Mrityunjay Tiwari
+# SPDX-License-Identifier: Apache-2.0
+# How MoveIt executes trajectories: it sends them to these ros2_control FollowJointTrajectory actions.
+moveit_controller_manager: moveit_simple_controller_manager/MoveItSimpleControllerManager
+moveit_simple_controller_manager:
+  controller_names: [arm_controller, gripper_controller]
+  arm_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints: [joint_1, joint_2, joint_3]
+  gripper_controller:
+    type: FollowJointTrajectory
+    action_ns: follow_joint_trajectory
+    default: true
+    joints: [joint_4]
+# Execution monitoring. A slow VM makes Gazebo run below real time and position servos settle with ~0.01 rad
+# error; the old 0.01 rad start tolerance therefore rejected valid trajectories ("start point deviates").
+trajectory_execution:
+  allowed_start_tolerance: 0.05
+  allowed_execution_duration_scaling: 3.0
+  allowed_goal_duration_margin: 5.0
+  execution_duration_monitoring: false

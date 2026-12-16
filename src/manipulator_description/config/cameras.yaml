@@ -1,0 +1,8 @@
+# Copyright 2026 Mrityunjay Tiwari
+# SPDX-License-Identifier: Apache-2.0
+# Fixed camera poses in the world frame (x, y, z [m]; roll, pitch, yaw [rad]).
+# Must match the <pose> of the camera models in worlds/pick_place_world.sdf.
+# Camera link convention (Gazebo): +X looks forward, +Y left, +Z up.
+cameras:
+  - {name: left_camera,  frame: left_camera_link,  xyz: [-0.35, 1.56, 1.80], rpy: [0.0, 0.454, -1.126]}
+  - {name: right_camera, frame: right_camera_link, xyz: [ 1.85, 1.56, 1.80], rpy: [0.0, 0.454, -2.015]}

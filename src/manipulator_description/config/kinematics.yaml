@@ -1,0 +1,10 @@
+# Copyright 2026 Mrityunjay Tiwari
+# SPDX-License-Identifier: Apache-2.0
+# Inverse kinematics solver per planning group.
+# The arm has 3 DOF, so only the 3-D TCP position can be imposed (orientation follows) -> position_only_ik.
+arm:
+  kinematics_solver: kdl_kinematics_plugin/KDLKinematicsPlugin
+  kinematics_solver_search_resolution: 0.005   # rad step used when sampling redundant joints
+  kinematics_solver_timeout: 0.1               # s per IK attempt
+  kinematics_solver_attempts: 10
+  position_only_ik: true

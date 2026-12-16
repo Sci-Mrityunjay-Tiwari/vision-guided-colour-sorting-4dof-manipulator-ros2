@@ -1,0 +1,55 @@
+<?xml version="1.0"?>
+<!-- Copyright 2026 Mrityunjay Tiwari
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- Gazebo-only extensions: ros2_control system plugin and the grasp-attachment joints. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- CONTROL PLUGIN: starts a controller_manager inside Gazebo and loads the controller YAML.
+       control_plugin (auto-detected by the launch files) = "gz" for the gz_ros2_control package (current Humble
+       releases) or "ign" for the older ign_ros2_control package. Both work with Ignition Fortress. -->
+  <xacro:property name="CP" value="$(arg control_plugin)"/>
+  <gazebo>
+    <xacro:if value="${CP == 'gz'}">
+      <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+        <parameters>$(find manipulator_controller)/config/manipulator_controllers.yaml</parameters>
+      </plugin>
+    </xacro:if>
+    <xacro:unless value="${CP == 'gz'}">
+      <plugin filename="ign_ros2_control-system" name="ign_ros2_control::IgnitionROS2ControlPlugin">
+        <parameters>$(find manipulator_controller)/config/manipulator_controllers.yaml</parameters>
+      </plugin>
+    </xacro:unless>
+  </gazebo>
+
+  <!-- GRASP ATTACHMENT (DetachableJoint): the claw has no wrist, so it cannot close around objects lying on
+       the table in a physically stable way. A fixed joint between the arm and the object is created on
+       "attach" and removed on "detach" - the standard simulated-grasp technique (suction/magnet style).
+       Note: Gazebo creates these joints once at start-up, so the launch file detaches all objects right
+       after spawning. parent_link is horizontal_arm because Gazebo merges fixed-jointed links
+       (claw_support, tool_link) into it. Topics are bridged from ROS (std_msgs/Empty). -->
+  <xacro:property name="IGN" value="$(arg is_ignition)"/>
+  <xacro:macro name="detachable" params="obj">
+    <gazebo>
+      <plugin filename="${'ignition-gazebo' if IGN else 'gz-sim'}-detachable-joint-system"
+              name="${'ignition::gazebo' if IGN else 'gz::sim'}::systems::DetachableJoint">
+        <parent_link>horizontal_arm</parent_link>
+        <child_model>${obj}</child_model>
+        <child_link>link</child_link>
+        <detach_topic>/manipulator/${obj}/detach</detach_topic>
+        <attach_topic>/manipulator/${obj}/attach</attach_topic>
+        <suppress_child_warning>true</suppress_child_warning>
+      </plugin>
+    </gazebo>
+  </xacro:macro>
+
+  <!-- One attachment per graspable object (names must match config/objects.yaml and the world SDF). -->
+  <xacro:if value="$(arg is_sim)">
+    <xacro:detachable obj="blue_cube"/>
+    <xacro:detachable obj="green_cube"/>
+    <xacro:detachable obj="blue_cylinder"/>
+    <xacro:detachable obj="blue_cuboid"/>
+    <xacro:detachable obj="green_cuboid"/>
+    <xacro:detachable obj="green_cylinder"/>
+  </xacro:if>
+
+</robot>

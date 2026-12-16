@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright 2026 Mrityunjay Tiwari
+     SPDX-License-Identifier: Apache-2.0 -->
+<!-- manipulator.srdf - semantic description for MoveIt: planning groups, named poses, end effector and the
+     self-collision pairs MoveIt may skip. The URDF root is already "world" (robot bolted to the world), so no
+     virtual joint is declared here. -->
+<robot name="manipulator">
+
+  <!-- PLANNING GROUPS: "arm" = joints 1-3 from base to TCP; "gripper" = claw joint (joint_5 mimics it). -->
+  <group name="arm">
+    <chain base_link="base_link" tip_link="tool_link"/>
+  </group>
+  <group name="gripper">
+    <joint name="joint_4"/>
+  </group>
+
+  <!-- NAMED STATES: usable from RViz's MotionPlanning panel and from code by name. -->
+  <group_state name="home" group="arm">
+    <joint name="joint_1" value="0"/><joint name="joint_2" value="0"/><joint name="joint_3" value="0"/>
+  </group_state>
+  <group_state name="open" group="gripper"><joint name="joint_4" value="-0.55"/></group_state>
+  <group_state name="grip" group="gripper"><joint name="joint_4" value="-0.4"/></group_state>
+  <group_state name="closed" group="gripper"><joint name="joint_4" value="0"/></group_state>
+
+  <!-- END EFFECTOR: the claw, mounted on claw_support at the end of the arm. -->
+  <end_effector name="claw" parent_link="claw_support" group="gripper" parent_group="arm"/>
+
+  <!-- DISABLED COLLISION PAIRS (computed from 3000 random configurations, like the MoveIt Setup Assistant):
+       Adjacent = connected by a joint; Default = always touching (meshed finger gears); Never = cannot touch. -->
+  <disable_collisions link1="base_link" link2="base_plate" reason="Adjacent"/>
+  <disable_collisions link1="base_plate" link2="forward_drive_arm" reason="Adjacent"/>
+  <disable_collisions link1="forward_drive_arm" link2="horizontal_arm" reason="Adjacent"/>
+  <disable_collisions link1="horizontal_arm" link2="claw_support" reason="Adjacent"/>
+  <disable_collisions link1="claw_support" link2="gripper_left" reason="Adjacent"/>
+  <disable_collisions link1="claw_support" link2="gripper_right" reason="Adjacent"/>
+  <disable_collisions link1="gripper_left" link2="gripper_right" reason="Default"/>
+  <disable_collisions link1="base_link" link2="forward_drive_arm" reason="Never"/>
+  <disable_collisions link1="forward_drive_arm" link2="gripper_left" reason="Never"/>
+  <disable_collisions link1="forward_drive_arm" link2="gripper_right" reason="Never"/>
+  <disable_collisions link1="horizontal_arm" link2="gripper_left" reason="Never"/>
+  <disable_collisions link1="horizontal_arm" link2="gripper_right" reason="Never"/>
+</robot>

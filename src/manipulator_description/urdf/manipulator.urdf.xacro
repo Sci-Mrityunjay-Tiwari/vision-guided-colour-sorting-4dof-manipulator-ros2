@@ -1,0 +1,120 @@
+<?xml version="1.0"?>
+<!-- Copyright 2026 Mrityunjay Tiwari
+     SPDX-License-Identifier: Apache-2.0
+     Robot meshes (meshes/*.STL) and the kinematic dimensions of the links/joints are adapted from
+     arduinobot_description by Antonio Brandi (Apache-2.0):
+     https://github.com/AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators
+     This file itself was rewritten for this project (world anchor, grasp TCP, macros, parameters). -->
+<!--
+  manipulator.urdf.xacro - kinematic/visual/collision model of the 3-DOF arm + 1-DOF claw (4-DOF in total).
+  Expand manually with:  xacro manipulator.urdf.xacro is_sim:=true is_ignition:=true
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="manipulator">
+
+  <!-- ARGUMENTS: switches chosen at launch time.
+       is_ignition : true on Humble (Ignition Fortress), false on Iron/Jazzy (Gazebo Sim).
+       is_sim      : true = Gazebo hardware plugin, false = mock hardware (no simulator, e.g. bench tests).
+       control_plugin : gz / ign - which ROS-Gazebo control package is installed (auto-detected at launch).
+       mount_xyz/rpy : pose of the robot base on the platform in the world frame (single source of truth). -->
+  <xacro:arg name="is_ignition" default="true"/>
+  <xacro:arg name="is_sim" default="true"/>
+  <xacro:arg name="control_plugin" default="gz"/>   <!-- gz = gz_ros2_control, ign = ign_ros2_control -->
+  <xacro:arg name="mount_xyz" default="0.772 -1.293 0.530"/>
+  <xacro:arg name="mount_rpy" default="0 0 0"/>
+
+  <!-- INCLUDES: Gazebo plugins (controllers + grasp attachment) and the ros2_control hardware description. -->
+  <xacro:include filename="$(find manipulator_description)/urdf/manipulator_gazebo.xacro"/>
+  <xacro:include filename="$(find manipulator_description)/urdf/manipulator_ros2_control.xacro"/>
+
+  <!-- PROPERTIES: shared constants. Meshes are resolved with $(find) so the model works on any machine
+       (the old file:///home/mt/... paths only worked on one PC). Meshes are in mm, scale 0.01 = 10x model. -->
+  <xacro:property name="PI" value="${pi}"/>
+  <xacro:property name="effort" value="30.0"/>
+  <xacro:property name="velocity" value="10.0"/>
+  <xacro:property name="mesh_dir" value="file://$(find manipulator_description)/meshes"/>
+
+  <!-- MACRO mesh_link: one link with identical visual and collision mesh plus a placeholder inertia
+       (CAD-derived inertia should replace these values for a real prototype). -->
+  <xacro:macro name="mesh_link" params="name mesh mass xyz rpy">
+    <link name="${name}">
+      <inertial>
+        <origin xyz="0 0 0" rpy="0 0 0"/>
+        <mass value="${mass}"/>
+        <inertia ixx="1.0" ixy="0.0" ixz="0.0" iyy="1.0" iyz="0.0" izz="1.0"/>
+      </inertial>
+      <visual>
+        <origin xyz="${xyz}" rpy="${rpy}"/>
+        <geometry><mesh filename="${mesh_dir}/${mesh}" scale="0.01 0.01 0.01"/></geometry>
+      </visual>
+      <collision>
+        <origin xyz="${xyz}" rpy="${rpy}"/>
+        <geometry><mesh filename="${mesh_dir}/${mesh}" scale="0.01 0.01 0.01"/></geometry>
+      </collision>
+    </link>
+  </xacro:macro>
+
+  <!-- MACRO arm_joint: revolute joint with position limits and the common effort/velocity limits. -->
+  <xacro:macro name="arm_joint" params="name parent child xyz axis lower upper">
+    <joint name="${name}" type="revolute">
+      <parent link="${parent}"/>
+      <child link="${child}"/>
+      <origin xyz="${xyz}" rpy="0 0 0"/>
+      <axis xyz="${axis}"/>
+      <limit lower="${lower}" upper="${upper}" effort="${effort}" velocity="${velocity}"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- WORLD ANCHOR: the robot is bolted to the world at the mount pose. This replaces the old separate
+       static TF (world->base_link) and keeps Gazebo, RViz and MoveIt on one consistent frame tree.
+       It also stops the base from sliding in Gazebo and removes the KDL "root link inertia" warning. -->
+  <link name="world"/>
+  <joint name="world_to_base" type="fixed">
+    <parent link="world"/>
+    <child link="base_link"/>
+    <origin xyz="$(arg mount_xyz)" rpy="$(arg mount_rpy)"/>
+  </joint>
+
+  <!-- LINKS: visual offsets/rotations align each STL with its joint frame (values from the original model). -->
+  <xacro:mesh_link name="base_link"         mesh="basement.STL"          mass="1.0"  xyz="-0.5 -0.5 0"       rpy="0 0 0"/>
+  <xacro:mesh_link name="base_plate"        mesh="base_plate.STL"        mass="0.1"  xyz="-0.39 -0.39 -0.56" rpy="0 0 0"/>
+  <xacro:mesh_link name="forward_drive_arm" mesh="forward_drive_arm.STL" mass="0.1"  xyz="0.19 0.06 -0.08"   rpy="0 ${-PI/2} ${PI/2}"/>
+  <xacro:mesh_link name="horizontal_arm"    mesh="horizontal_arm.STL"    mass="0.1"  xyz="-0.03 -0.4 -0.06"  rpy="${PI/2} 0 ${PI/2}"/>
+  <xacro:mesh_link name="claw_support"      mesh="claw_support.STL"      mass="0.05" xyz="0 -0.05 -0.15"     rpy="0 0 ${PI/2}"/>
+  <xacro:mesh_link name="gripper_right"     mesh="right_finger.STL"      mass="0.01" xyz="-0.1 0.50 -0.1"    rpy="0 0 ${-PI/2}"/>
+  <xacro:mesh_link name="gripper_left"      mesh="left_finger.STL"       mass="0.01" xyz="-0.04 0.50 -0.1"   rpy="0 0 ${-PI/2}"/>
+
+  <!-- JOINTS
+       joint_1 : base yaw (Z), +-90 deg        joint_2 : shoulder pitch (X), +-90 deg
+       joint_3 : elbow pitch (X), +-90 deg     joint_4 : right claw finger (Z), -90..0 deg (-90 = open)
+       joint_5 : left claw finger, mimics joint_4 with multiplier -1 (symmetric claw, 1 actuator). -->
+  <xacro:arm_joint name="joint_1" parent="base_link"         child="base_plate"        xyz="0 0 0.307"   axis="0 0 1" lower="${-PI/2}" upper="${PI/2}"/>
+  <xacro:arm_joint name="joint_2" parent="base_plate"        child="forward_drive_arm" xyz="-0.02 0 0.35" axis="1 0 0" lower="${-PI/2}" upper="${PI/2}"/>
+  <xacro:arm_joint name="joint_3" parent="forward_drive_arm" child="horizontal_arm"    xyz="0 0 0.8"     axis="1 0 0" lower="${-PI/2}" upper="${PI/2}"/>
+
+  <joint name="horizontal_arm_to_claw_support" type="fixed">
+    <parent link="horizontal_arm"/>
+    <child link="claw_support"/>
+    <origin xyz="0 0.82 0" rpy="0 0 0"/>
+  </joint>
+
+  <xacro:arm_joint name="joint_4" parent="claw_support" child="gripper_right" xyz="-0.04 0.13 -0.1" axis="0 0 1" lower="${-PI/2}" upper="0.0"/>
+  <joint name="joint_5" type="revolute">
+    <parent link="claw_support"/>
+    <child link="gripper_left"/>
+    <origin xyz="-0.22 0.13 -0.1" rpy="0 0 0"/>
+    <axis xyz="0 0 1"/>
+    <limit lower="0.0" upper="${PI/2}" effort="${effort}" velocity="${velocity}"/>
+    <mimic joint="joint_4" multiplier="-1"/>
+  </joint>
+
+  <!-- TOOL CENTRE POINT (TCP): the point MoveIt drives to the grasp target. It now sits at the centre of the
+       region enclosed by the claw (between the finger pads, mid-length, mid-height) instead of the finger
+       hinge, so "tool_link at the object" really means "object inside the claw". Frame-only link (no mass). -->
+  <link name="tool_link"/>
+  <joint name="tool_joint" type="fixed">
+    <parent link="claw_support"/>
+    <child link="tool_link"/>
+    <origin xyz="-0.13 0.38 -0.155" rpy="0 0 0"/>
+  </joint>
+
+</robot>

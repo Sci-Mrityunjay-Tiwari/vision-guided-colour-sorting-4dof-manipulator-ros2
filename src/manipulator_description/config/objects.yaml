@@ -1,0 +1,20 @@
+# Copyright 2026 Mrityunjay Tiwari
+# SPDX-License-Identifier: Apache-2.0
+# Object catalogue - single reference for names, colours, shapes, sizes and nominal poses.
+# Must match the models in worlds/pick_place_world.sdf and the attachments in urdf/manipulator_gazebo.xacro.
+# size: box = [x, y, z] edge lengths (m); cylinder = [radius, length] (m). pose = [x, y, z, yaw] of the centre.
+table_height: 0.48          # world z of the table top (m)
+objects:
+  - {name: blue_cube,      colour: blue,  shape: cube,     size: [0.14, 0.14, 0.14], pose: [-0.45, -0.35, 0.55,  0.00]}
+  - {name: green_cube,     colour: green, shape: cube,     size: [0.14, 0.14, 0.14], pose: [ 0.03, -0.35, 0.55,  0.20]}
+  - {name: blue_cylinder,  colour: blue,  shape: cylinder, size: [0.075, 0.20],      pose: [ 0.51, -0.35, 0.58,  0.00]}
+  - {name: blue_cuboid,    colour: blue,  shape: cuboid,   size: [0.22, 0.14, 0.14], pose: [ 0.99, -0.35, 0.55,  0.15]}
+  - {name: green_cuboid,   colour: green, shape: cuboid,   size: [0.22, 0.14, 0.14], pose: [ 1.47, -0.35, 0.55, -0.20]}
+  - {name: green_cylinder, colour: green, shape: cylinder, size: [0.075, 0.20],      pose: [ 1.95, -0.35, 0.58,  0.00]}
+# Sorting bins (open boxes). Objects are dropped into the bin of their own colour.
+bins:
+  blue:  {name: bin_one, centre: [0.40, 0.45], size: [0.50, 0.45, 0.26], base_z: 0.48}
+  green: {name: bin_two, centre: [1.10, 0.45], size: [0.50, 0.45, 0.26], base_z: 0.48}
+# Static obstacles given to MoveIt (box centre + size) so planned motions never cut through them.
+obstacles:
+  - {name: table, centre: [0.75, -0.15, 0.42], size: [2.60, 3.60, 0.12]}

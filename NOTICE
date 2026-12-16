@@ -1,0 +1,29 @@
+Vision-Guided Colour Sorting with a 4-DOF (3+1) Manipulator in ROS 2
+Copyright 2026 Mrityunjay Tiwari (mrityunjay.tiwari.sci@gmail.com)
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+-------------------------------------------------------------------------------
+Third-party material
+-------------------------------------------------------------------------------
+
+This product includes the robot CAD model and mesh files of the "arduinobot"
+manipulator from:
+
+  "Robotics and ROS 2 - Learn by Doing! Manipulators" by Antonio Brandi (AntoBrandi)
+  https://github.com/AntoBrandi/Robotics-and-ROS-2-Learn-by-Doing-Manipulators
+  (source file referenced: Section5_Control/arduinobot_ws/src/arduinobot_description/
+   urdf/arduinobot_gazebo.xacro and the accompanying arduinobot_description package)
+  Licensed under the Apache License, Version 2.0.
+
+Files taken from that repository WITHOUT modification:
+  src/manipulator_description/meshes/*.STL
+
+The robot model file src/manipulator_description/urdf/manipulator.urdf.xacro was
+written for this project; the link/joint dimensions and mesh placement offsets
+that position these meshes follow the original arduinobot model.
+
+Everything else in this repository - the work cell and two-camera set-up, the
+perception, motion, experiment and analysis code, launch and configuration files,
+the experimental results and the documentation - was developed for this project
+by Mrityunjay Tiwari.
